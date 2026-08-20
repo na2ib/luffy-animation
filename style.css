@@ -1,62 +1,318 @@
+:root {
+  --anim-duration: 1s;
+  --haki-red: #ff1a1a;
+  --haki-dark: #220000;
+  --impact-glow: rgba(255, 40, 40, 0.9);
+  --sakura-color: #ffb7c5;
+}
+
 html, body {
   height: 100%; 
   margin: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center; 
+  overflow: hidden;
+  background-color: #000;
+}
 
+/* 1. Master Camera Shake & Background */
+.camera-shake {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
   background-image: url("wano.avif"); 
   background-size: cover;
   background-repeat: no-repeat;
   background-position: center center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: camera-shake var(--anim-duration) ease-in-out infinite;
+  transform-origin: center;
+  will-change: transform;
 }
+
+@keyframes camera-shake {
+  0%, 39% { transform: scale(1.05) translate3d(0, 0, 0); }
+  40% { transform: scale(1.05) translate3d(-15px, -5px, 0) rotate(-1deg); }
+  45% { transform: scale(1.05) translate3d(10px, 5px, 0) rotate(1deg); }
+  50% { transform: scale(1.05) translate3d(-10px, -5px, 0) rotate(-1deg); }
+  60% { transform: scale(1.05) translate3d(15px, 5px, 0) rotate(1deg); }
+  70% { transform: scale(1.05) translate3d(-5px, -2px, 0); }
+  80%, 100% { transform: scale(1.05) translate3d(0, 0, 0); }
+}
+
+/* 2. Atmospheric Depth (Vignette) */
+.vignette {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: radial-gradient(circle at center, transparent 30%, rgba(0,0,0,0.85) 100%);
+  pointer-events: none;
+  z-index: 20;
+  animation: vignette-pulse var(--anim-duration) infinite;
+}
+
+@keyframes vignette-pulse {
+  0%, 39% { opacity: 0.8; }
+  40% { opacity: 1; background: radial-gradient(circle at center, rgba(255, 0, 0, 0.15) 30%, rgba(0,0,0,0.95) 100%); }
+  80% { opacity: 0.9; }
+  100% { opacity: 0.8; }
+}
+
+/* 3. Sakura Petals */
+.petals-container {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 15;
+  overflow: hidden;
+}
+
+.petal {
+  position: absolute;
+  background-color: var(--sakura-color);
+  width: 14px;
+  height: 20px;
+  border-radius: 14px 2px 14px 2px;
+  opacity: 0.9;
+  box-shadow: inset 2px 2px 4px rgba(255,255,255,0.6), 0 0 8px rgba(255, 183, 197, 0.5);
+  animation: fall 10s linear infinite, sway 3s ease-in-out infinite alternate;
+  will-change: top, left, transform;
+}
+
+.petal:nth-child(1) { left: 5%; animation-delay: 0s, 0s; }
+.petal:nth-child(2) { left: 15%; animation-delay: -2s, -1s; transform: scale(0.8); }
+.petal:nth-child(3) { left: 25%; animation-delay: -4s, -2s; transform: scale(1.2) rotate(45deg); }
+.petal:nth-child(4) { left: 40%; animation-delay: -6s, -1.5s; transform: scale(0.9); }
+.petal:nth-child(5) { left: 50%; animation-delay: -1s, -0.5s; transform: scale(1.1); }
+.petal:nth-child(6) { left: 65%; animation-delay: -3s, -2.5s; transform: scale(0.7); }
+.petal:nth-child(7) { left: 75%; animation-delay: -7s, -3s; transform: scale(1.3); }
+.petal:nth-child(8) { left: 85%; animation-delay: -5s, -1.2s; transform: scale(1.0); }
+.petal:nth-child(9) { left: 95%; animation-delay: -8s, -2.8s; transform: scale(0.8) rotate(20deg); }
+.petal:nth-child(10) { left: 55%; animation-delay: -9s, -0.2s; transform: scale(1.1) rotate(60deg); }
+
+@keyframes fall {
+  0% { top: -10%; }
+  100% { top: 110%; }
+}
+
+@keyframes sway {
+  0% { margin-left: 0px; transform: rotate(0deg); }
+  100% { margin-left: 60px; transform: rotate(45deg); }
+}
+
+/* 4. Central Layout */
 .container {
-    position: relative;
+  position: relative;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
+
+/* Body Recoil */
+.character-wrapper {
+  position: relative;
+  animation: recoil var(--anim-duration) ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes recoil {
+  0%, 39% { transform: translate3d(0, 0, 0); }
+  40% { transform: translate3d(-15px, 0, 0); } 
+  60% { transform: translate3d(-20px, 0, 0); }
+  80% { transform: translate3d(-5px, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+/* 5. Main Luffy Sprite with Dynamic Glow */
 .fourth-gear {
-    width: 249px;
-    height: 212px;
+  width: 249px;
+  height: 212px;
+  background-image: url("gear4x.png"); 
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  animation: shoot var(--anim-duration) steps(1) infinite, glow var(--anim-duration) infinite;
+  position: relative;
+  z-index: 10;
+  will-change: width, background-position, filter;
+}
 
-    background-image: url("gear4x.png"); 
-    background-repeat: no-repeat;
-    background-position: 0 0;
-    animation: shoot 1s steps(1) infinite;
-    }
+@keyframes glow {
+  0%, 39% { filter: drop-shadow(0 0 5px rgba(255, 0, 0, 0.3)); }
+  40% { filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.9)) brightness(1.2); }
+  60% { filter: drop-shadow(0 0 30px rgba(255, 0, 0, 1)) brightness(1.3); }
+  80% { filter: drop-shadow(0 0 15px rgba(255, 0, 0, 0.6)) brightness(1.1); }
+  100% { filter: drop-shadow(0 0 5px rgba(255, 0, 0, 0.3)); }
+}
 
+/* 6. Multi-Fist After-Images (Motion Blur) */
+.ghost {
+  position: absolute;
+  top: 0; left: 0;
+  height: 212px;
+  background-image: url("gear4x.png");
+  background-repeat: no-repeat;
+  will-change: width, background-position, opacity;
+  pointer-events: none;
+}
+
+.ghost-1 {
+  z-index: 8;
+  filter: blur(2px) drop-shadow(0 0 10px var(--haki-red));
+  animation: shoot var(--anim-duration) steps(1) infinite, ghost-fade-1 var(--anim-duration) infinite;
+  animation-delay: -0.05s;
+  transform: translate3d(8px, 10px, 0) scale(0.95);
+}
+
+.ghost-2 {
+  z-index: 7;
+  filter: blur(4px) drop-shadow(0 0 20px darkred);
+  animation: shoot var(--anim-duration) steps(1) infinite, ghost-fade-2 var(--anim-duration) infinite;
+  animation-delay: -0.1s;
+  transform: translate3d(15px, -10px, 0) scale(0.9);
+}
+
+@keyframes ghost-fade-1 {
+  0%, 35% { opacity: 0; }
+  36%, 75% { opacity: 0.7; }
+  76%, 100% { opacity: 0; }
+}
+
+@keyframes ghost-fade-2 {
+  0%, 30% { opacity: 0; }
+  31%, 70% { opacity: 0.4; }
+  71%, 100% { opacity: 0; }
+}
+
+/* Shared Core Sprite Animation */
 @keyframes shoot {
-  /* Frame 1 */
-    0% {
-        background-position: 0 0;
-        width: 95px;
-    }
+  0% { background-position: 0 0; width: 95px; }
+  20% { background-position: -95px 0; width: 163px; }
+  40% { background-position: -258px 0; width: 212px; }
+  60% { background-position: -470px 0; width: 226px; }
+  80% { background-position: -696px 0; width: 249px; }
+  100% { background-position: 0 0; width: 95px; }
+}
 
-    /* Frame 2 */
-    20% {
-        background-position: -95px 0;
-        width: 163px;
-    }
+/* 7. Haki Steam */
+.steam-container {
+  position: absolute;
+  bottom: -20px;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 15; 
+  pointer-events: none;
+}
 
-    /* Frame 3 */
-    40% {
-        background-position: -258px 0;
-        width: 212px;
-    }
+.steam {
+  position: absolute;
+  background: radial-gradient(ellipse at center, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0) 70%);
+  border-radius: 50%;
+  filter: blur(12px);
+  opacity: 0;
+  mix-blend-mode: screen;
+}
 
-    /* Frame 4 */
-    60% {
-        background-position: -470px 0;
-        width: 226px;
-    }
+.steam-1 {
+  bottom: 20px; left: -30px;
+  width: 220px; height: 70px;
+  animation: steam-drift 3s infinite ease-in-out;
+}
+.steam-2 {
+  bottom: 60px; left: 80px;
+  width: 160px; height: 50px;
+  animation: steam-drift 4s infinite ease-in-out;
+  animation-delay: 1.5s;
+}
+.steam-3 {
+  bottom: 0px; left: 40px;
+  width: 190px; height: 80px;
+  animation: steam-drift 3.5s infinite ease-in-out;
+  animation-delay: 0.7s;
+}
 
-    /* Frame 5 */
-    80% {
-        background-position: -696px 0;
-        width: 249px;
-    }
+@keyframes steam-drift {
+  0% { transform: translate3d(0, 0, 0) scale(0.8); opacity: 0; }
+  30% { opacity: 0.7; }
+  70% { transform: translate3d(30px, -80px, 0) scale(1.6); opacity: 0.3; }
+  100% { transform: translate3d(50px, -120px, 0) scale(2.2); opacity: 0; }
+}
 
-    /* Loop back to Frame 1 */
-    100% {
-        background-position: 0 0;
-        width: 95px;
-    }
+/* 8. Conqueror's Haki Sparks */
+.haki-sparks {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 400px;
+  height: 400px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 18;
+}
+
+.spark {
+  position: absolute;
+  background: linear-gradient(to bottom, var(--haki-red), var(--haki-dark));
+  width: 4px;
+  height: 100px;
+  border-radius: 50%;
+  box-shadow: 0 0 12px var(--haki-red), 0 0 25px red;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.s1 { top: 15%; left: 80%; transform-origin: bottom; animation: spark-strike var(--anim-duration) infinite; animation-delay: 0.3s; --r: 45deg; }
+.s2 { top: 70%; left: 85%; transform-origin: bottom; animation: spark-strike var(--anim-duration) infinite; animation-delay: 0.45s; --r: 100deg; }
+.s3 { top: 85%; left: 20%; transform-origin: top; animation: spark-strike var(--anim-duration) infinite; animation-delay: 0.5s; --r: -45deg; }
+.s4 { top: 25%; left: 10%; transform-origin: top; animation: spark-strike var(--anim-duration) infinite; animation-delay: 0.35s; --r: -75deg; }
+.s5 { top: -5%; left: 55%; transform-origin: bottom; animation: spark-strike var(--anim-duration) infinite; animation-delay: 0.55s; --r: 20deg; }
+
+@keyframes spark-strike {
+  0%, 39% { opacity: 0; transform: scaleY(0) rotate(var(--r)); }
+  40% { opacity: 1; transform: scaleY(1.8) rotate(var(--r)); }
+  45% { opacity: 0; transform: scaleY(0) rotate(var(--r)); }
+  50% { opacity: 1; transform: scaleY(1.2) rotate(var(--r)); }
+  55%, 100% { opacity: 0; transform: scaleY(0) rotate(var(--r)); }
+}
+
+/* 9. Impact Blast Rings */
+.impact-rings {
+  position: absolute;
+  top: 50%;
+  right: -100px;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 1px;
+  z-index: 20;
+}
+
+.impact-ring {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) scale(0) rotateY(65deg);
+  border-radius: 50%;
+  border: 4px solid var(--haki-red);
+  opacity: 0;
+  box-shadow: 0 0 25px var(--haki-red), inset 0 0 25px var(--impact-glow);
+  will-change: transform, opacity, border-width;
+}
+
+.ring-1 {
+  width: 180px; height: 180px;
+  animation: blast var(--anim-duration) infinite ease-out;
+}
+
+.ring-2 {
+  width: 280px; height: 280px;
+  border-color: #fff;
+  box-shadow: 0 0 35px #fff;
+  animation: blast var(--anim-duration) infinite ease-out;
+  animation-delay: 0.05s;
+}
+
+@keyframes blast {
+  0%, 39% { transform: translate(-50%, -50%) scale(0) rotateY(65deg); opacity: 0; border-width: 15px; }
+  40% { transform: translate(-50%, -50%) scale(0.2) rotateY(65deg); opacity: 1; border-width: 10px; }
+  80% { transform: translate(-50%, -50%) scale(2.5) rotateY(65deg); opacity: 0; border-width: 1px; }
+  100% { opacity: 0; }
 }
